@@ -37,7 +37,7 @@ h1,h2,#time,#count,.scount,.boom,.roll b{font-family:"Black Han Sans",Jua,sans-s
 .lead{font-size:1.06em;color:var(--mut);text-wrap:balance}
 #qr{width:min(100%,19.4em,50vh);height:auto;border-radius:1em;border:.32em solid var(--navy);background:#fff}
 .code{display:flex;align-items:baseline;gap:.6em;font-family:Jua,sans-serif;font-size:1.15em;color:var(--mut)}.code b{font-size:2.5em;line-height:1;color:var(--red);letter-spacing:.05em;font-weight:400}
-#url{font-size:.98em;color:var(--mut);word-break:break-all;-webkit-user-select:text;user-select:text;line-height:1.35}.ticket .row{justify-content:center;margin-top:auto}
+#url{font-size:.98em;color:var(--mut);word-break:normal;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text;line-height:1.35}.ticket .row{justify-content:center;margin-top:auto}
 .setup{display:flex;flex-wrap:wrap;gap:.7em 1.15em;padding:.85em 1.1em 1em;align-items:end}
 fieldset{border:0;margin:0;padding:0;flex:1 1 auto}legend{font-family:Jua,sans-serif;font-size:1.05em;color:var(--mut);padding:0 0 .25em;white-space:nowrap}legend small{font:.88em "Gowun Dodum",sans-serif;margin-left:.2em}
 .seg{display:flex;background:#eaeef8;border-radius:.95em;padding:.24em;gap:.2em}.seg button{flex:1;padding:.42em .62em;border-radius:.75em;font-size:1.16em;color:var(--mut);white-space:nowrap}.seg button[aria-pressed=true]{background:var(--navy);color:#fff;box-shadow:0 .14em 0 #061230}
@@ -876,7 +876,7 @@ function host(){
  function drawQR(){const cv=$('#qr'),g=cv.getContext('2d'),S=cv.width;g.fillStyle='#fff';g.fillRect(0,0,S,S);
   if(DEMO){g.fillStyle='#10275a';g.textAlign='center';g.font='52px Jua, sans-serif';['실제로 쓸 때는','여기에 학생용','QR이 나와요'].forEach((t,i)=>g.fillText(t,S/2,S/2-58+i*76));$('#code').textContent='체험판';$('#url').textContent='';return}
   try{const q=qrcode(0,'M');q.addData(stuURL());q.make();const n=q.getModuleCount(),c=Math.floor(S/(n+2)),o=Math.floor((S-c*n)/2);g.fillStyle='#10275a';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(o+k*c,o+r*c,c,c)}catch(e){g.fillStyle='#c00';g.font='30px sans-serif';g.fillText('QR을 만들 수 없어요',60,300)}
-  $('#code').textContent=H.code;$('#url').textContent=stuURL().replace(/^https?:\/\//,'')}
+  $('#code').textContent=H.code;{const u=stuURL().replace(/^https?:\/\//,''),k=u.indexOf('?');$('#url').replaceChildren(u.slice(0,k),document.createElement('wbr'),u.slice(k))}}
  function connect(){if(H.cli)try{H.cli.end(true)}catch(e){}setNet($('#hnet'),'wait');H.cli=net(H.bi,[sT()],onMsg,st=>{setNet($('#hnet'),st);if(st==='on')sendState()})}
 
  /* ---- 캐릭터·팀 배정 ---- */
