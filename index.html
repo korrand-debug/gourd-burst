@@ -591,7 +591,7 @@ function makeField(cv,opt){
  const sun=new T.DirectionalLight(new T.Color('#fff1d2'),.93);sun.position.set(-20,34,24);sc.add(sun,sun.target);
  const shc=sun.shadow.camera;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;sun.shadow.normalBias=.04;sun.shadow.radius=3;
  function shadowSpan(w){shc.left=-w;shc.right=w;shc.top=20;shc.bottom=-16;shc.near=4;shc.far=95;shc.updateProjectionMatrix()}shadowSpan(24);
- function applyQ(){r.setPixelRatio(F.q>=2?pr:F.q===1?Math.min(pr,1):Math.min(pr,.72));const s=F.q>=2&&(HOST||opt.shadow);if(r.shadowMap.enabled!==s){r.shadowMap.enabled=s;sun.castShadow=s;sc.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.needsUpdate=true})}})}size()}
+ function applyQ(){r.setPixelRatio(F.q>=2?pr:F.q===1?Math.min(pr,1):Math.min(pr,HOST?.85:.72));const s=HOST?F.q>=1:F.q>=2&&!!opt.shadow;if(r.shadowMap.enabled!==s){r.shadowMap.enabled=s;sun.castShadow=s;sc.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.needsUpdate=true})}})}size()}
 
  /* ---- 하늘·먼 산 ---- */
  const skyT=ctex(HOST?2048:1024,HOST?1024:512,(g,W,Hh)=>{const s=W/2048;const gr=g.createLinearGradient(0,0,0,Hh*.52);gr.addColorStop(0,'#1a6fd6');gr.addColorStop(.45,'#3f9cf0');gr.addColorStop(.8,'#8fd0fb');gr.addColorStop(1,'#dff4ff');g.fillStyle=gr;g.fillRect(0,0,W,Hh);
@@ -839,8 +839,11 @@ function makeField(cv,opt){
  F.step=(dt)=>{const d=dt*F.ts;F.t+=d;const t=F.t;wind.value=t;sky.rotation.y+=d*.0022;for(const c of clouds){c.position.x+=d*.55;if(c.position.x>190)c.position.x-=380}if(F.mode==='intro')F.introT+=dt;adb.forEach(a=>{a.top.rotation.z=Math.sin(t*.7+a.ph)*.05;a.top.position.x=Math.sin(t*.5+a.ph)*.5;a.top.rotation.y=Math.sin(t*.3+a.ph)*.3});F.hype=Math.max(F.mode==='win'?.9:.3,F.hype-dt*.06);kidStep(d,t);bagStep(d);confStep(d);sprStep(d);gateStep(Math.min(d,.033),t);crowdStep(t);camStep(dt,t);if(F.onFrame)F.onFrame(dt)};
  F.draw=()=>r.render(sc,cam);
  // 느린 기기에서는 화질을 저절로 낮춰요
- let last=0,ema=16,slow=0,warm=0;
- function loop(now){if(F.dead)return;requestAnimationFrame(loop);if(!F.running||document.hidden)return;const raw=last?now-last:16;last=now;if(raw>400)return;const dt=Math.min(.05,raw/1000);F.step(dt);F.draw();warm++;if(warm>60&&!window.BAK_LOCKQ&&!F.lockQ){ema=ema*.95+raw*.05;slow=ema>30?slow+raw:Math.max(0,slow-raw*2);if(slow>2600&&F.q>0){F.q--;slow=0;ema=16;warm=0;applyQ();if(F.onQ)F.onQ(F.q)}}}
+ let last=0,ema=16,slow=0,warm=0,trial=null;const LIM=HOST?42:30;
+ /* 화질을 한 단계 낮춰 보고, 그래도 빨라지지 않으면(30Hz TV·절전 모드처럼 원래 제한된 경우) 원래 화질로 되돌려요 */
+ function tune(raw){ema=ema*.95+raw*.05;if(trial){if(++trial.n>12)trial.s+=raw;if(trial.n>=62){const a=trial.s/50;if(a>trial.was*.86){F.q=trial.q;F.lockQ=true;applyQ();if(F.onQ)F.onQ(F.q)}trial=null;ema=a;slow=0;warm=30}return}
+  slow=ema>LIM?slow+raw:Math.max(0,slow-raw*2);if(slow>2800&&F.q>0){trial={q:F.q,was:ema,n:0,s:0};F.q--;slow=0;applyQ();if(F.onQ)F.onQ(F.q)}}
+ function loop(now){if(F.dead)return;requestAnimationFrame(loop);if(!F.running||document.hidden)return;const raw=last?now-last:16;last=now;if(raw>1500)return;const dt=Math.min(.05,raw/1000);F.step(dt);F.draw();warm++;if(warm>60&&!window.BAK_LOCKQ&&!F.lockQ)tune(raw)}
  F.setQ=q=>{F.q=q;F.lockQ=true;applyQ()};
  F.start=()=>{size();applyQ();if(!window.BAK_NOLOOP)requestAnimationFrame(loop)};
  addEventListener('resize',size);if(window.ResizeObserver){const ro=new ResizeObserver(()=>{const b=cv.getBoundingClientRect();if(Math.abs(b.width-Wd)>1||Math.abs(b.height-Ht)>1){size();F.snapCam()}});ro.observe(cv)}
